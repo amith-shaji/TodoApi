@@ -1,0 +1,21 @@
+@TodoApi_HostAddress = http://localhost:5150
+
+GET {{TodoApi_HostAddress}}/tasks
+
+###
+
+POST {{TodoApi_HostAddress}}/tasks
+Content-Type: application/json
+
+{
+  "title" : "Buy groceries"
+}
+
+###
+PUT {{TodoApi_HostAddress}}/tasks/1
+
+###
+
+DELETE {{TodoApi_HostAddress}}/tasks/2
+
+###
