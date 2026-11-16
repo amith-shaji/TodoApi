@@ -1,8 +1,11 @@
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+builder.Services.AddDbContext<ToDoDb>(o => o.UseSqlite("Data Source=todo.db"));
 
 var app = builder.Build();
 
@@ -14,50 +17,63 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-var taskItems = new List<TaskItem>();
-int nextId = 1;
-
-app.MapGet("/tasks", () =>
+app.MapGet("/tasks", async (ToDoDb db) =>
 {
-    return taskItems;
+    return await db.Tasks.ToListAsync();
 });
 
-app.MapPost("/tasks", (TaskItem taskItem) =>
+app.MapGet("/tasks/pending", async (ToDoDb db) =>
 {
-    if (string.IsNullOrWhiteSpace(taskItem.Title))
+    return await db.Tasks.Where(i => i.Done == false).ToListAsync();
+});
+
+app.MapGet("/tasks/{id}", async (ToDoDb db, int id) =>
+{
+    var taskById = await db.Tasks.FirstOrDefaultAsync(i => i.Id == id);
+    if (taskById != null)
     {
-        return Results.BadRequest("Title is required");
+        return Results.Ok(taskById);
     }
-    taskItem.Id = nextId++;
-    taskItems.Add(taskItem);
-    return Results.Created($"/tasks/{taskItem.Id}", taskItem);
+    
+    return Results.NotFound("Task not found");
+});
+
+
+app.MapPost("/tasks", async (ToDoDb db, TaskItem taskItem) =>
+{ 
+        if (string.IsNullOrWhiteSpace(taskItem.Title))
+        {
+            return Results.BadRequest("Title is required");
+        }
+        db.Tasks.Add(taskItem);
+        await db.SaveChangesAsync();
+        return Results.Created($"/tasks/{taskItem.Id}", taskItem);
 
 });
 
-app.MapPut("/tasks/{id}", (int id) => {
-    var item = taskItems.FirstOrDefault(i => i.Id == id);
+app.MapPut("/tasks/{id}", async (ToDoDb db, int id) => {
+    var item = await db.Tasks.FirstOrDefaultAsync(i => i.Id == id);
     if (item == null)
     {
         return Results.NotFound("Task not found");
     }
-    else
-    {
         item.Done = true;
-        return Results.Ok(item);
-    }  
+        await db.SaveChangesAsync();
+        return Results.Ok(item); 
   
 });
 
-app.MapDelete("/tasks/{id}", (int id) =>
+app.MapDelete("/tasks/{id}", async (ToDoDb db,int id) =>
 {
-    var item = taskItems.FirstOrDefault(i => i.Id == id);
+    var item = await db.Tasks.FirstOrDefaultAsync(i => i.Id == id);
     if (item == null)
     {
         return Results.NotFound("Task not found");
     }
     else
     {
-        taskItems.Remove(item);
+        db.Tasks.Remove(item);
+        await db.SaveChangesAsync();
         return Results.Ok(item);
 
     }
@@ -71,4 +87,9 @@ public class TaskItem
     public string Title { get; set; } = "";
         
     public bool Done { get; set; }
+}
+
+public class ToDoDb(DbContextOptions<ToDoDb> options) : DbContext(options)
+{
+    public DbSet<TaskItem> Tasks => Set<TaskItem>();
 }

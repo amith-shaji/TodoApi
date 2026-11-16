@@ -4,6 +4,16 @@ GET {{TodoApi_HostAddress}}/tasks
 
 ###
 
+GET {{TodoApi_HostAddress}}/tasks/pending
+
+###
+
+GET {{TodoApi_HostAddress}}/tasks/2
+
+###
+
+
+
 POST {{TodoApi_HostAddress}}/tasks
 Content-Type: application/json
 
@@ -12,10 +22,22 @@ Content-Type: application/json
 }
 
 ###
+
+POST {{TodoApi_HostAddress}}/tasks
+Content-Type: application/json
+
+{
+  "title" : "Study C#"
+}
+
+###
+
+
+
 PUT {{TodoApi_HostAddress}}/tasks/1
 
 ###
 
-DELETE {{TodoApi_HostAddress}}/tasks/2
+DELETE {{TodoApi_HostAddress}}/tasks/3
 
 ###
