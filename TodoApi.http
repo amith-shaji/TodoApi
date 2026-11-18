@@ -1,8 +1,18 @@
-@TodoApi_HostAddress = http://localhost:5150
+@TodoApi_HostAddress = https://localhost:7159
 
 GET {{TodoApi_HostAddress}}/tasks
 
 ###
+
+POST {{TodoApi_HostAddress}}/login
+Content-Type: application/json
+{
+    "username": "Admin",
+    "password": "secret"
+}
+
+###
+
 
 GET {{TodoApi_HostAddress}}/tasks/pending
 
@@ -16,28 +26,36 @@ GET {{TodoApi_HostAddress}}/tasks/2
 
 POST {{TodoApi_HostAddress}}/tasks
 Content-Type: application/json
-
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiQWRtaW4iLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJBZG1pbiIsImV4cCI6MTc5NDk4NDc5MX0.P-FdVlF_A0rMnSW5vwsdPnAuVbXCCFAygyAhXJD-sVg
 {
   "title" : "Buy groceries"
 }
-
 ###
+
+
 
 POST {{TodoApi_HostAddress}}/tasks
 Content-Type: application/json
 
 {
-  "title" : "Study C#"
+  "title": "Test DTO",
+  "done": true,
+  "id": 99
 }
 
 ###
 
 
 
-PUT {{TodoApi_HostAddress}}/tasks/1
+PUT {{TodoApi_HostAddress}}/tasks/10
+Content-Type: application/json
 
+{
+  "title": "Go to Gym",
+  "done": true
+}
 ###
 
-DELETE {{TodoApi_HostAddress}}/tasks/3
+DELETE {{TodoApi_HostAddress}}/tasks/1
 
 ###
