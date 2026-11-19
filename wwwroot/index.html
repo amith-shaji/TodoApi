@@ -4,23 +4,141 @@
     <meta charset="utf-8" />
     <title>My Tasks</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.1.3/dist/css/bootstrap.min.css" integrity="sha384-MCw98/SFnGE8fJT3GXwEOngsV7Zt27NXFoaoApmYm81iuXoPkFOJwJ8ERdknLPMO" crossorigin="anonymous">
+<style>
+    body{
+        background-color: lightsteelblue;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .container {
+        background-color: #EEF2FF;
+        border-radius: 15px;
+        border-color: aqua;
+        padding: 35px;
+    }
+
+    h1, h3 {
+        font-weight: 700;
+        font-family: 'Times New Roman', Times, serif;
+        font-size: 40px;
+        color: #78cde2;
+    }
+
+    input {
+        border: 2px solid black;
+        border-radius: 10px;
+    }
+
+    #loginArea {
+        width: 100%;
+        background-color: #E0E7FF;
+        padding: 30px;
+        border-radius: 10px;
+        width: 70%;
+    }
+    #loginform {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    #loginbtn {
+        background-color: #084885;
+        border-radius: 10px;
+    }
+
+    #task-list {
+        width: 70%;
+        margin-top: 15px;
+        background: transparent;
+        border: none !important;
+    }
+
+    #title {
+        width: 100%;
+    }
+    #field {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    li {
+        color: #22A848;
+        font-weight: bold;
+    }
+
+</style>
 </head>
 <body>
-    <div class="container border" style="display:flex; flex-direction: column;justify-content: center; align-items: center; height:50vh; margin-top: 20vh; gap: 3rem;">
-        <h1>My Tasks</h1>
-        <div>
-            <input id="title" type="text" />
-            <button class="btn btn-primary" id="btn" type="button">Add Task</button>
+    <div class="container border" style="display:flex; flex-direction: column;justify-content: center; align-items: center; min-height:70vh; margin-top: 10vh; gap: 2rem;">
+        <div id="loginArea">
+            <h3 class="text-center">Login</h3>
+            <form id="loginform">
+                <label for="userName">Username: </label>
+                <input type="text" id="userName"/>
+                <label for="pass">Password: </label>
+                <input type="password" id="pass"/>
+                <button type="submit" id="loginbtn" class="btn btn-primary">Login</button>
+            </form>
         </div>
-        <div class="task" style="display:flex;"">
+        <button id="logoutbtn" type="button" class="d-none btn btn-primary">Log Out</button>
+        <h1>My Tasks</h1>
+        <div id="field">
+            <input id="title" type="text" />
+            <button class="btn btn-primary task-control" id="btn" type="button">Add Task</button>
+        </div>
+        <div class="task" style="display:flex;">
 
-            <ul id="task-list" class="list-group">
+            <ul id="task-list" class="list-group border rounded p-3 w-100">
             </ul>
         </div>
 
         <div id="message"></div>
     </div>
     <script>
+
+        const loginForm = document.getElementById("loginform");
+        const userBox = document.getElementById("userName");
+        const passBox = document.getElementById("pass");
+        const logoutbtn = document.getElementById("logoutbtn");
+        const loginArea = document.getElementById("loginArea");
+
+        loginForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            await login();
+        });
+
+        logoutbtn.addEventListener("click", logout);
+        async function login() {
+            const res = await fetch("/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ username: userBox.value, password: passBox.value })
+            });
+            if (!res.ok) {
+                showMessage("Invalid Username or password");
+                return;
+            }
+            const data = await res.json();
+            localStorage.setItem("token", data.token)
+            updateLoginState();
+            userBox.value = "";
+            passBox.value = "";
+            clearMessage();
+            await getAllTasks();
+        }
+
+        function logout() {
+            localStorage.removeItem("token");
+
+            updateLoginState();
+        }
+
+        function authHeaders() {
+            const t = localStorage.getItem("token");
+            return t ? {"Authorization": "Bearer " + t }
+                : {};
+        }
 
         const btn = document.getElementById("btn");
         const input = document.getElementById("title");
@@ -29,11 +147,13 @@
 
         async function deleteTask(id) {
             const res = await fetch(`/tasks/${id}`, {
-                method: "DELETE"
+                method: "DELETE",
+                headers: {
+                    ...authHeaders()
+                }
             });
             if (!res.ok) {
-                const txt = await res.text();
-                showMessage(txt);
+                await showError(res);
                 console.error("Failed", res.status);
                 return;
             }
@@ -50,12 +170,20 @@
             }
             const tasks = await res.json(); 
             const ul = document.getElementById("task-list");
+            ul.classList.toggle("d-none", tasks.length === 0);
             ul.textContent = "";
             tasks.forEach(task => {
                 const li = document.createElement("li");
-          
+                const idSpan = document.createElement("span");
+                idSpan.textContent = `${task.id}.`;
+                idSpan.style.fontSize = "16px";
+                idSpan.style.color = "#64748B";
+
                 const span = document.createElement("span");
-                span.textContent = `${task.id}.  ${task.title}   `;
+                span.textContent = task.title;
+                span.style.fontSize = "25px";
+
+                li.appendChild(idSpan);
                 li.appendChild(span);
                 if (task.done) {
                     span.style.textDecoration = "line-through";
@@ -64,16 +192,16 @@
                 checkbox.addEventListener("change", () => updateTask(task.id, task.title, checkbox.checked));
                 checkbox.type = "checkbox";
                 checkbox.checked = task.done ? true : false;
-                checkbox.classList.add("form-check-input");
+                checkbox.classList.add("form-check-input", "task-control");
                 li.appendChild(checkbox);
                 const del = document.createElement("button");
                 del.textContent = "Delete";
                 del.addEventListener("click", () => deleteTask(task.id));
-                del.classList.add("btn", "btn-danger")
+                del.classList.add("btn", "btn-danger", "task-control");
                 li.appendChild(del);
                 const edit = document.createElement("button");
                 edit.textContent = "Edit";
-                edit.classList.add("btn", "btn-secondary")
+                edit.classList.add("btn", "btn-secondary", "task-control");
                 edit.addEventListener("click", async () => {
                     const title = prompt("Enter new title for this task: ", task.title);
                     if (title === null) {
@@ -88,21 +216,24 @@
 
                 li.style.columnGap = "12px";
                 li.style.fontSize = "30px";
-                li.classList.add("list-group-item", "p-4", "border", "rounded", "m-2");
+                li.classList.add("list-group-item", "p-3", "border", "rounded", "mb-3");
                 ul.appendChild(li);
             })
+            updateLoginState();
         }
 
         async function addTasks() {
             const title = input.value.trim();
             const res = await fetch("/tasks", {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: {
+                    "Content-Type": "application/json",
+                    ...authHeaders()
+                },
                 body: JSON.stringify({"title": title})
             });
             if (!res.ok) {
-                const txt = await res.json();
-                showMessage(txt);
+                await showError(res);
                 return;
             }
             clearMessage();
@@ -113,12 +244,14 @@
         async function updateTask(id, title, done) {
             const res = await fetch(`/tasks/${id}`, {
                 method: "PUT",
-                headers: { "Content-Type": "application/json" },
+                headers: {
+                    "Content-Type": "application/json",
+                    ...authHeaders()
+                },
                 body: JSON.stringify({ "title": title, "done": done })
             });
             if (!res.ok) {
-                const txt = await res.json();
-                showMessage(txt);
+                await showError(res);
                 return;
             }
             clearMessage();
@@ -135,6 +268,34 @@
             msg.className = "";
         }
 
+        async function showError(res) {
+            if (res.status === 401) { showMessage("Please log in"); return; }
+            if (res.status === 403) { showMessage("You are not allowed to do this"); return; }
+            const text = await res.json();
+            showMessage(text);
+        }
+
+        function updateLoginState() {
+
+            const isLoggedIn = !!localStorage.getItem("token");
+
+            if (isLoggedIn) {
+                loginArea.classList.add("d-none");
+                logoutbtn.classList.remove("d-none");
+            }
+            else {
+                loginArea.classList.remove("d-none");
+                logoutbtn.classList.add("d-none");
+            }
+
+            btn.disabled = !isLoggedIn;
+
+            document.querySelectorAll(".task-control").forEach(control => {
+                control.disabled = !isLoggedIn;
+            });
+        }
+
+        updateLoginState();
         getAllTasks();
     </script>
 </body>

@@ -27,6 +27,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             IssuerSigningKey = key,
 
             ValidateIssuer = false,
+            ValidateAudience = false
         };
 
     });
@@ -71,8 +72,9 @@ app.UseStaticFiles();
 
 app.MapPost("/login",  (IConfiguration config, LoginDto logindto) =>
 {
-    if (logindto.Username != "Admin" || logindto.Password != "secret") return Results.Unauthorized();
-    var claims = new[] { new Claim(ClaimTypes.Name, logindto.Username), new Claim(ClaimTypes.Role, "Admin") };
+    if ((logindto.Username != "Admin" && logindto.Username != "User") || logindto.Password != "secret") return Results.Unauthorized();
+    var role = logindto.Username == "Admin" ? "Admin" : "User";
+    var claims = new[] { new Claim(ClaimTypes.Name, logindto.Username), new Claim(ClaimTypes.Role, role) };
     var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(config["Jwt:Key"]!));
 
     var token = new JwtSecurityToken(
@@ -91,7 +93,7 @@ app.MapGet("/tasks", async (ToDoDb db) =>
 
 app.MapGet("/tasks/pending", async (ToDoDb db) =>
 {
-    return await db.Tasks.Where(t => !t.Done).OrderBy(i => i.Id == i.Id).ToListAsync();
+    return await db.Tasks.Where(t => !t.Done).OrderBy(i => i.Id).ToListAsync();
 });
 
 app.MapGet("/tasks/{id}", async (ToDoDb db, int id) =>
@@ -152,7 +154,7 @@ app.MapDelete("/tasks/{id}", async (ToDoDb db,int id) =>
         return Results.Ok(item);
 
     }
-}).RequireAuthorization();
+}).RequireAuthorization(policy=>policy.RequireRole("Admin"));
 
 app.Run();
 

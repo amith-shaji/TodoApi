@@ -26,7 +26,7 @@ GET {{TodoApi_HostAddress}}/tasks/2
 
 POST {{TodoApi_HostAddress}}/tasks
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiQWRtaW4iLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJBZG1pbiIsImV4cCI6MTc5NDk4NDc5MX0.P-FdVlF_A0rMnSW5vwsdPnAuVbXCCFAygyAhXJD-sVg
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiVXNlciIsImh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vd3MvMjAwOC8wNi9pZGVudGl0eS9jbGFpbXMvcm9sZSI6IlVzZXIiLCJleHAiOjE3OTQ5OTcxODl9.Q0A72JPKCoT9CHPj5vKqJfTnTGF-2hTIXZ7K_yX2B8U
 {
   "title" : "Buy groceries"
 }
@@ -36,7 +36,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hc
 
 POST {{TodoApi_HostAddress}}/tasks
 Content-Type: application/json
-
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoidXNlciIsImh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vd3MvMjAwOC8wNi9pZGVudGl0eS9jbGFpbXMvcm9sZSI6IlVzZXIiLCJleHAiOjE3OTQ5OTYwOTB9.ePgV_PK-zQm2ev-pjYp-B8Es3hwfSZNdyjnLB6eimk0
 {
   "title": "Test DTO",
   "done": true,
@@ -47,15 +47,15 @@ Content-Type: application/json
 
 
 
-PUT {{TodoApi_HostAddress}}/tasks/10
+PUT {{TodoApi_HostAddress}}/tasks/32
 Content-Type: application/json
-
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoidXNlciIsImh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vd3MvMjAwOC8wNi9pZGVudGl0eS9jbGFpbXMvcm9sZSI6IlVzZXIiLCJleHAiOjE3OTQ5OTYwOTB9.ePgV_PK-zQm2ev-pjYp-B8Es3hwfSZNdyjnLB6eimk0
 {
   "title": "Go to Gym",
   "done": true
 }
 ###
 
-DELETE {{TodoApi_HostAddress}}/tasks/1
-
+DELETE {{TodoApi_HostAddress}}/tasks/32
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiQWRtaW4iLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJBZG1pbiIsImV4cCI6MTc5NDk5NzI5MX0.bRnhqoqerG2KGWYapyTbvbZNVTL9zqMFq7pFt8XrYrE
 ###
