@@ -1,10 +1,18 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net9.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>bc331729-fd94-4e8c-ba9b-d8b999a398e5</UserSecretsId>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="TodoApi.Tests\**" />
+    <Content Remove="TodoApi.Tests\**" />
+    <EmbeddedResource Remove="TodoApi.Tests\**" />
+    <None Remove="TodoApi.Tests\**" />
+  </ItemGroup>
 
   <ItemGroup>
     <None Include="wwwroot\index.html" />

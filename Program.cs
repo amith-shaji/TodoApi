@@ -6,13 +6,15 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using TodoApi;
+using TodoApi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
-builder.Services.AddDbContext<ToDoDb>(o => o.UseSqlite("Data Source=todo.db"));
+var connectionString = builder.Configuration.GetConnectionString("Default") ?? throw new InvalidProgramException("GetConnectionString('Default') is missing from app.settings");
+builder.Services.AddDbContext<ToDoDb>(o => o.UseSqlite(connectionString));
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -35,6 +37,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 
 builder.Services.AddAuthorization();
+builder.Services.AddScoped<TaskService>();
 
 var app = builder.Build();
 
@@ -87,74 +90,59 @@ app.MapPost("/login",  (IConfiguration config, LoginDto logindto) =>
     return Results.Ok(new { token = new JwtSecurityTokenHandler().WriteToken(token)});
 
 });
-app.MapGet("/tasks", async (ToDoDb db) =>
-{
-    return await db.Tasks.ToListAsync();
-});
+app.MapGet("/tasks", async (TaskService s) => await s.GetAllAsync()).RequireAuthorization();
 
-app.MapGet("/tasks/pending", async (ToDoDb db) =>
-{
-    return await db.Tasks.Where(t => !t.Done).OrderBy(i => i.Id).ToListAsync();
-});
 
-app.MapGet("/tasks/{id}", async (ToDoDb db, int id) =>
+app.MapGet("/tasks/pending", async (TaskService s) =>
 {
-    var taskById = await db.Tasks.FirstOrDefaultAsync(i => i.Id == id);
+    await s.GetPendingAsync();
+}).RequireAuthorization();
+
+app.MapGet("/tasks/{id}", async (TaskService s, int id) =>
+{
+    var taskById = await s.GetByIdAsync(id);
     if (taskById != null)
     {
         return Results.Ok(taskById);
     }
     
     return Results.NotFound("Task not found");
-});
+}).RequireAuthorization();
 
 
-app.MapPost("/tasks", async (ToDoDb db, CreateTaskDto taskdto) =>
+app.MapPost("/tasks", async (TaskService s, CreateTaskDto taskdto) =>
 {
-    var error = TaskRules.ValidateTitle(taskdto.Title);
-        if (error!= null)
+       var result = await s.AddAsync(taskdto);
+        if (result.Error!= null)
         {
-            return Results.BadRequest(error);
+            return Results.BadRequest(result.Error);
         }
-    TaskItem taskItem = new()
-    {
-        Title = taskdto.Title
-    };
-        db.Tasks.Add(taskItem);
-        await db.SaveChangesAsync();
-        return Results.Created($"/tasks/{taskItem.Id}", taskItem);
+        return Results.Created($"/tasks/{result.taskItem!.Id}", result.taskItem);
 
 }).RequireAuthorization();
 
-app.MapPut("/tasks/{id}", async (ToDoDb db, int id, UpdateTaskDto updateTask) => {
-    var item = await db.Tasks.FirstOrDefaultAsync(i => i.Id == id);
-    if (item == null)
+app.MapPut("/tasks/{id}", async (TaskService s, int id, UpdateTaskDto updateTask) => {
+    var results = await s.UpdateAsync(id, updateTask);
+
+    if (results.Error != null)
+        return Results.BadRequest(results.Error);
+
+    if (results.taskItem == null)
     {
         return Results.NotFound("Task not found");
     }
-    var error = TaskRules.ValidateTitle(updateTask.Title);
-    if (error!=null) return Results.BadRequest(error);
-        item.Done = updateTask.Done;
-        item.Title = updateTask.Title;
-        await db.SaveChangesAsync();
-        return Results.Ok(item); 
+        return Results.Ok(results.taskItem); 
   
 }).RequireAuthorization();
 
-app.MapDelete("/tasks/{id}", async (ToDoDb db,int id) =>
+app.MapDelete("/tasks/{id}", async (TaskService s,int id) =>
 {
-    var item = await db.Tasks.FirstOrDefaultAsync(i => i.Id == id);
-    if (item == null)
+    var result = await s.DeleteAsync(id);
+    if (result == null)
     {
         return Results.NotFound("Task not found");
     }
-    else
-    {
-        db.Tasks.Remove(item);
-        await db.SaveChangesAsync();
-        return Results.Ok(item);
-
-    }
+    return Results.Ok(result);
 }).RequireAuthorization(policy=>policy.RequireRole("Admin"));
 
 app.Run();
