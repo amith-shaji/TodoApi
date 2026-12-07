@@ -5,6 +5,7 @@ using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using TodoApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -110,7 +111,7 @@ app.MapGet("/tasks/{id}", async (ToDoDb db, int id) =>
 
 app.MapPost("/tasks", async (ToDoDb db, CreateTaskDto taskdto) =>
 {
-    var error = ValidateTitle(taskdto.Title);
+    var error = TaskRules.ValidateTitle(taskdto.Title);
         if (error!= null)
         {
             return Results.BadRequest(error);
@@ -131,7 +132,7 @@ app.MapPut("/tasks/{id}", async (ToDoDb db, int id, UpdateTaskDto updateTask) =>
     {
         return Results.NotFound("Task not found");
     }
-    var error = ValidateTitle(updateTask.Title);
+    var error = TaskRules.ValidateTitle(updateTask.Title);
     if (error!=null) return Results.BadRequest(error);
         item.Done = updateTask.Done;
         item.Title = updateTask.Title;
@@ -158,12 +159,6 @@ app.MapDelete("/tasks/{id}", async (ToDoDb db,int id) =>
 
 app.Run();
 
-static string? ValidateTitle(string? title)
-{
-    if (string.IsNullOrWhiteSpace(title)) return "Title must not be empty";
-    if (title.Length > 100) return "Title must be less than or equal to 100 characters";
-    return null;
-}
 
 
 public class TaskItem

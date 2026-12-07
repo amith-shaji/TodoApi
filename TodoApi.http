@@ -7,7 +7,7 @@ GET {{TodoApi_HostAddress}}/tasks
 POST {{TodoApi_HostAddress}}/login
 Content-Type: application/json
 {
-    "username": "Admin",
+    "username": "User",
     "password": "secret"
 }
 
@@ -26,9 +26,9 @@ GET {{TodoApi_HostAddress}}/tasks/2
 
 POST {{TodoApi_HostAddress}}/tasks
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiVXNlciIsImh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vd3MvMjAwOC8wNi9pZGVudGl0eS9jbGFpbXMvcm9sZSI6IlVzZXIiLCJleHAiOjE3OTQ5OTcxODl9.Q0A72JPKCoT9CHPj5vKqJfTnTGF-2hTIXZ7K_yX2B8U
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiVXNlciIsImh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vd3MvMjAwOC8wNi9pZGVudGl0eS9jbGFpbXMvcm9sZSI6IlVzZXIiLCJleHAiOjE3OTYzODA0MDF9.MXd2J2IFC0bbX3xZpqYRKk9LrXV4-Th2RkDvPo3dNVA
 {
-  "title" : "Buy groceries"
+  "title" : "Watch tv"
 }
 ###
 
