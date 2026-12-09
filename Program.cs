@@ -90,7 +90,8 @@ app.MapPost("/login",  (IConfiguration config, LoginDto logindto) =>
     return Results.Ok(new { token = new JwtSecurityTokenHandler().WriteToken(token)});
 
 });
-app.MapGet("/tasks", async (TaskService s) => await s.GetAllAsync()).RequireAuthorization();
+
+app.MapGet("/tasks", async (TaskService s, int page = 1, int size = 10) => await s.GetAllAsync(page, size)).RequireAuthorization();
 
 
 app.MapGet("/tasks/pending", async (TaskService s) =>

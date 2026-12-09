@@ -19,9 +19,14 @@ namespace TodoApi.Services
             _logger = logger;
         }
 
-        public async Task<List<TaskItem>> GetAllAsync()
+        public async Task<PagedResult<TaskItem>> GetAllAsync(int page = 1, int size = 10)
         {
-            return await _db.Tasks.ToListAsync();
+            int total = await _db.Tasks.CountAsync();
+            page = Math.Max(page, 1);
+            size = Math.Clamp(size, 1, 50);
+            Console.WriteLine($"Size after clamp: {size}");
+            var items = await _db.Tasks.OrderBy(n => n.Id).Skip((page-1) * size).Take(size).ToListAsync();
+            return new PagedResult<TaskItem>(items, total, page, size);
         }
 
         public async Task<List<TaskItem>> GetPendingAsync()

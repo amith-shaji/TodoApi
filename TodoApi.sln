@@ -5,6 +5,8 @@ VisualStudioVersion = 17.14.36717.8
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TodoApi", "TodoApi.csproj", "{3BB1A7A8-6FD8-4F75-84E1-E3948E3979CA}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TodoApi.Tests", "..\TodoApi.Tests\TodoApi.Tests\TodoApi.Tests.csproj", "{1F6DBA17-50CF-C583-9E90-3432C3B111C4}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,6 +17,10 @@ Global
 		{3BB1A7A8-6FD8-4F75-84E1-E3948E3979CA}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{3BB1A7A8-6FD8-4F75-84E1-E3948E3979CA}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{3BB1A7A8-6FD8-4F75-84E1-E3948E3979CA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1F6DBA17-50CF-C583-9E90-3432C3B111C4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1F6DBA17-50CF-C583-9E90-3432C3B111C4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1F6DBA17-50CF-C583-9E90-3432C3B111C4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1F6DBA17-50CF-C583-9E90-3432C3B111C4}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
